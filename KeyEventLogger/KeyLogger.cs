@@ -31,6 +31,20 @@ public class KeyLogger
         pressedKeys.Clear();
     }
 
+    // Tüm kayıtları UTF-8 metin dosyasına yaz (hatalar çağırana fırlatılır)
+    public void SaveToFile(string path)
+    {
+        using var writer = new StreamWriter(path, append: false, System.Text.Encoding.UTF8);
+        writer.WriteLine("Key Event Logger - Kayıtlar");
+        writer.WriteLine($"Oluşturulma: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        writer.WriteLine($"Toplam olay: {entries.Count}");
+        writer.WriteLine(new string('-', 40));
+        foreach (var entry in entries)
+        {
+            writer.WriteLine(entry.ToString());
+        }
+    }
+
     // Pencere odağı kaybedince çağrılır: bırakılışı görülemeyen tuşları unut
     public void ResetPressedKeys() => pressedKeys.Clear();
 
