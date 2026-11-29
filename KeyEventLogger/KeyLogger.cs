@@ -31,6 +31,22 @@ public class KeyLogger
         pressedKeys.Clear();
     }
 
+    // Toplam tuş basışı (yalnızca KeyDown olayları sayılır)
+    public int TotalKeyPresses => entries.Count(e => e.EventType == KeyEventType.KeyDown);
+
+    // En sık basılan tuşlar: (tuş adı, basış sayısı), çoktan aza
+    public List<(string Key, int Count)> GetTopKeys(int count)
+    {
+        return entries
+            .Where(e => e.EventType == KeyEventType.KeyDown)
+            .GroupBy(e => e.KeyName)
+            .Select(g => (Key: g.Key, Count: g.Count()))
+            .OrderByDescending(x => x.Count)
+            .ThenBy(x => x.Key) // Eşitlikte alfabetik sırala
+            .Take(count)
+            .ToList();
+    }
+
     // Tüm kayıtları UTF-8 metin dosyasına yaz (hatalar çağırana fırlatılır)
     public void SaveToFile(string path)
     {
